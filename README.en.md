@@ -93,7 +93,24 @@ docs/                 Screenshots (for README display)
 
 ## Configuration
 
-No configuration needed — install and it works:
+No configuration needed — install and it works. The only optional setting is how images
+sent by the user are handled:
+
+```yaml
+# In the profile's cordis.patch.yml (override by plugin id)
+- id: dsh-plugin-image-tools
+  config:
+    userImages: auto # auto (default) | offload | always | native
+```
+
+| Value | Behavior |
+|---|---|
+| `auto` (default) | If the model declares image input, image blocks are kept as-is (originals go to the model, bubbles use the official attachment style, click to zoom); otherwise rewritten into text placeholders handled by `save_received_images` |
+| `offload` | For models that cannot see images, let the core project them away via the official `image/offload` decision: message content is untouched, bubbles keep the official attachment style, and only the request projection replaces image blocks with placeholder text (including the full attachmentId); models that can see images are not touched at all |
+| `always` | Rewrite unconditionally (the behavior of 0.7.1 and earlier); no model ever sees the original image |
+| `native` | Never rewrite and skip the model-capability patch: user images are handed back to the core entirely (pure text models get rejected by the core with `MODEL_DOES_NOT_SUPPORT_IMAGES`) |
+
+Everything else is zero-configuration:
 
 - Reads no environment variables, needs no API Key / token, writes no config files;
 - All three image source forms (local path / http(s) URL / base64 data URI) work directly,
@@ -107,9 +124,9 @@ No configuration needed — install and it works:
 
 ```powershell
 # npm (recommended)
-dsh plugin --profile web add dsh-plugin-image-tools
+dsh plugin --profile <your-profile> add dsh-plugin-image-tools
 # or GitHub
-dsh plugin --profile web add github:Pasumao/dsh-plugin-image-tools
+dsh plugin --profile <your-profile> add github:Pasumao/dsh-plugin-image-tools
 ```
 
 Install from source (local development / debugging):
@@ -121,7 +138,7 @@ npm install
 # Mount into the profile via link:
 ```
 
-After installing, restart dsh (launcher) and then refresh the browser page. The package
+After installing, restart dsh (restart the Desktop app). The package
 ships with `cordis.patch.yml` mount lines, applied automatically via `dsh.profile.bundles`
 (same mechanism as dsh-notify) — no manual configuration changes needed.
 
@@ -161,7 +178,7 @@ ships with `cordis.patch.yml` mount lines, applied automatically via `dsh.profil
     { "image": { "url": "https://example.com/stars.png" }, "caption": "Starry sky" }
   ]
 }
-// Returns: { "markdown": ["![Deep-sea whale cover](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/0)", "![Starry sky](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/1)"], "note": "..." }
+// Returns: { "markdown": ["![Deep-sea whale cover](http://127.0.0.1:<port>/dsh-plugin-image-tools/show/<id>/0)", "![Starry sky](http://127.0.0.1:<port>/dsh-plugin-image-tools/show/<id>/1)"], "note": "..." }
 ```
 
 The model pastes the snippets from the `markdown` array **verbatim**, line by line, into
@@ -170,7 +187,7 @@ the reply body, and the images appear alongside the text:
 ```markdown
 Here are the cover candidates generated for you:
 
-![Deep-sea whale cover](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/0)
+![Deep-sea whale cover](http://127.0.0.1:<port>/dsh-plugin-image-tools/show/<id>/0)
 
 Let me know if you'd like the colors or composition adjusted.
 ```
@@ -251,8 +268,13 @@ See `设计说明.md` for details.
   the `dshimg:` bubble-echo regex accepts `:`; when the in-memory registry is empty (historical
   messages / after a restart), `/attachment/<id>` reads the normalized object directly from
   attachment storage instead of returning 404.
-- Plain-text questions are unaffected (handed to the native UI or
-  `dsh-plugin-choice-refresh`).
+- Since 0.7.4, re-verified against the DSH `0.2.2-rc.5` package tree (2026-11-28): every host API
+  the plugin uses (`ctx.tools.register` / `ctx.userQuestions.ask` / `ctx.webServer.register` prefix
+  routes / `ctx.attachments.readImage` + `imageHostPath` / `ctx.llm.resolveModelInfo` /
+  `agent/pre-step` / session `ownEvents` + `append` + `deriveEventMessage` + the `image/offload`
+  event; client-side `slots` / `locale` / the `conversation.composer` slot) is present with
+  unchanged signatures.
+- Plain-text questions are unaffected (handed to the native UI).
 - Depends on the client services `slots` / `locale`.
 
 ## Related plugins
@@ -262,13 +284,13 @@ series can be used together:
 
 | Plugin (npm) | GitHub | Description |
 |---|---|---|
-| [dsh-notify](https://www.npmjs.com/package/dsh-notify) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-notify) | Native Windows notifications + system tray |
-| [dsh-plugin-choice-refresh](https://www.npmjs.com/package/dsh-plugin-choice-refresh) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-choice-refresh) | Choice enhancements: regenerate options / more options |
+| [dsh-notify](https://www.npmjs.com/package/dsh-notify) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-notify) | Native Windows notifications |
 | [dsh-plugin-dev-kb](https://www.npmjs.com/package/dsh-plugin-dev-kb) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-dev-kb) | Plugin development knowledge base (full mirror of the official docs + skill) |
 | [dsh-plugin-table-zoom](https://www.npmjs.com/package/dsh-plugin-table-zoom) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-table-zoom) | Floating viewer for long chat tables + one-click copy as Markdown |
 | [dsh-plugin-windows-guard](https://www.npmjs.com/package/dsh-plugin-windows-guard) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-windows-guard) | Windows environment safeguards: rules skills + garbled-text detection / dangerous-write blocking / encoding diagnosis & repair |
-| [dsh-plugin-workbench](https://www.npmjs.com/package/dsh-plugin-workbench) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-workbench) | VS Code-style file explorer + editable preview |
 | [dsh-plugin-context-trim](https://www.npmjs.com/package/dsh-plugin-context-trim) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-context-trim) | Per-session injection gate: trim skills / tools / prompt sections per session |
+| [dsh-plugin-future-session](https://www.npmjs.com/package/dsh-plugin-future-session) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-future-session) | Real/future sessions: tool calls are executed by a future session inheriting the full context; the main context keeps only "one call + one conclusion" |
+| [dsh-plugin-agentos](https://www.npmjs.com/package/dsh-plugin-agentos) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-agentos) | Agent OS scheduling gateway: concurrency / queues / retries / graceful shutdown + mixed-channel smart scheduling |
 
 > For the rest of the series, see [Pasumao · dsh plugins](https://github.com/Pasumao);
 > if you find them useful, feel free to give a ⭐ on GitHub.

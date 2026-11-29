@@ -86,7 +86,7 @@ docs/                 效果图（README 展示用）
 # profile 的 cordis.patch.yml（按插件 id 覆盖）
 - id: dsh-plugin-image-tools
   config:
-    userImages: auto # auto（默认）| always | native
+    userImages: auto # auto（默认）| offload | always | native
 ```
 
 | 值 | 行为 |
@@ -107,9 +107,9 @@ docs/                 效果图（README 展示用）
 
 ```powershell
 # npm（推荐）
-dsh plugin --profile web add dsh-plugin-image-tools
+dsh plugin --profile <你的 profile> add dsh-plugin-image-tools
 # 或 GitHub
-dsh plugin --profile web add github:Pasumao/dsh-plugin-image-tools
+dsh plugin --profile <你的 profile> add github:Pasumao/dsh-plugin-image-tools
 ```
 
 源码安装（本地开发 / 调试）：
@@ -121,7 +121,7 @@ npm install
 # 以 link: 方式挂载进 profile
 ```
 
-装完重启 dsh（launcher），然后刷新浏览器页面。包自带 `cordis.patch.yml` 挂载行，
+装完重启 dsh（Desktop 重启应用）。包自带 `cordis.patch.yml` 挂载行，
 经 `dsh.profile.bundles` 自动应用（与 dsh-notify 同机制），无需手动改配置。
 
 ## 模型用法示例
@@ -160,7 +160,7 @@ npm install
     { "image": { "url": "https://example.com/stars.png" }, "caption": "星空" }
   ]
 }
-// 返回：{ "markdown": ["![深海鲸鱼封面](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/0)", "![星空](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/1)"], "note": "..." }
+// 返回：{ "markdown": ["![深海鲸鱼封面](http://127.0.0.1:<端口>/dsh-plugin-image-tools/show/<id>/0)", "![星空](http://127.0.0.1:<端口>/dsh-plugin-image-tools/show/<id>/1)"], "note": "..." }
 ```
 
 模型把 `markdown` 数组里的片段**原样**逐行粘贴进回复正文，图片随文字显示：
@@ -168,7 +168,7 @@ npm install
 ```markdown
 这是为你生成的封面候选：
 
-![深海鲸鱼封面](http://127.0.0.1:3080/dsh-plugin-image-tools/show/<id>/0)
+![深海鲸鱼封面](http://127.0.0.1:<端口>/dsh-plugin-image-tools/show/<id>/0)
 
 需要调整配色或构图可以告诉我。
 ```
@@ -239,7 +239,12 @@ npm install
 - 0.7.1 起兼容 DSH 0.2.0 的内容寻址附件 id（`sha256:<64 hex>`）：用户气泡的 `dshimg:`
   回显正则放行 `:`；内存注册表为空（历史消息 / 重启后）时，`/attachment/<id>` 按内容寻址
   直接从附件存储读取归一化对象，不再 404。
-- 纯文字问题不受本插件影响（放行给原生 UI 或 `dsh-plugin-choice-refresh`）。
+- 0.7.4 起对 DSH `0.2.2-rc.5` 包树复核（2026-11-28）：插件用到的宿主 API（`ctx.tools.register` /
+  `ctx.userQuestions.ask` / `ctx.webServer.register` prefix 路由 / `ctx.attachments.readImage` +
+  `imageHostPath` / `ctx.llm.resolveModelInfo` / `agent/pre-step` / session `ownEvents` + `append` +
+  `deriveEventMessage` + `image/offload` 事件；客户端 `slots` / `locale` / `conversation.composer`
+  slot）全部在位且签名一致。
+- 纯文字问题不受本插件影响（放行给原生 UI）。
 - 依赖客户端服务：`slots` / `locale`。
 
 ## 相关插件
@@ -249,12 +254,12 @@ npm install
 | 插件（npm） | GitHub | 说明 |
 |---|---|---|
 | [dsh-notify](https://www.npmjs.com/package/dsh-notify) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-notify) | Windows 原生通知  |
-| [dsh-plugin-choice-refresh](https://www.npmjs.com/package/dsh-plugin-choice-refresh) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-choice-refresh) | 选择增强：重新生成选项 / 更多选项 |
 | [dsh-plugin-dev-kb](https://www.npmjs.com/package/dsh-plugin-dev-kb) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-dev-kb) | 插件开发知识库（官方文档完整镜像 + 技能） |
 | [dsh-plugin-table-zoom](https://www.npmjs.com/package/dsh-plugin-table-zoom) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-table-zoom) | 聊天长表格浮窗查看 + 一键复制 Markdown |
 | [dsh-plugin-windows-guard](https://www.npmjs.com/package/dsh-plugin-windows-guard) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-windows-guard) | Windows 环境防坑：守则技能 + 乱码检测 / 危险写拦截 / 编码诊断修复 |
 | [dsh-plugin-context-trim](https://www.npmjs.com/package/dsh-plugin-context-trim) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-context-trim) | 会话注入门控：skill / tool / 提示词段落按会话裁剪 |
 | [dsh-plugin-future-session](https://www.npmjs.com/package/dsh-plugin-future-session) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-future-session) | 现实/未来会话：工具调用由继承全部上下文的未来会话代执行，主上下文只保留「一次调用+一份结论」 |
+| [dsh-plugin-agentos](https://www.npmjs.com/package/dsh-plugin-agentos) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-agentos) | Agent OS 调度网关：并发/队列/重试/优雅停机 + 混合通道智能调度 |
 
 > 本系列其余插件见 [Pasumao · dsh 插件](https://github.com/Pasumao)；觉得好用欢迎到 GitHub 点 ⭐。
 

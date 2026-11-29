@@ -20,6 +20,9 @@ import {
   modelSeesImages,
   recordMessageImageRefs,
   offloadUserImages,
+  choiceTool,
+  showImagesTool,
+  saveReceivedImagesTool,
   MAX_IMAGE_BYTES,
 } from '../lib/index.js'
 
@@ -243,6 +246,20 @@ async function main() {
       () => loadOptionImage({ data: `data:image/png;base64,${big.toString('base64')}` }, process.cwd()),
       /大小上限/,
     )
+  })
+
+  // --- 工具入参兜底（原始 JSON Schema 工具，宿主不校验 args）---
+  await ok('choice tool rejects null/non-object args and empty questions', async () => {
+    const tool = choiceTool({})
+    await assert.rejects(() => tool.execute(null, {}), /questions 缺失/)
+    await assert.rejects(() => tool.execute('x', {}), /questions 缺失/)
+    await assert.rejects(() => tool.execute({}, {}), /questions 不能为空/)
+  })
+  await ok('show tool rejects null args', async () => {
+    await assert.rejects(() => showImagesTool({}).execute(null, {}), /images 缺失/)
+  })
+  await ok('save tool rejects null args', async () => {
+    await assert.rejects(() => saveReceivedImagesTool({}).execute(null, {}), /images 缺失/)
   })
 
   console.log(`\n[dsh-plugin-image-tools] ${passed} checks passed`)

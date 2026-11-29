@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.4] - 2026-11-28
+
+- 清理：删除 `peerDependencies` 里的 `@deepseek-ai/cordis`。本插件源码不 import 任何
+  `@deepseek-ai/*` 包（零运行时依赖策略不变），dsh 的安装兼容闸门也只看
+  `@deepseek-ai/dsh` 与 `@deepseek-ai/dsh-*` 的 peer，cordis peer 只会在全新 profile
+  安装时打印多余的 peer 警告。
+- 加固：三个工具的 `execute` 对 `args` 空值兜底（原始 JSON Schema 工具的入参宿主不校验，
+  缺帧 / 非法 JSON 会原样进入 `execute`）；`ask_user_choice` 拒绝空 `questions`
+  （此前会带着零道题去走 `ctx.userQuestions.ask`）。
+- 文档：README 安装命令 `--profile web` 改为 `--profile <你的 profile>`，重启说明改为
+  「Desktop 重启应用」（DSH Desktop 时代）；示例图片 URL 去掉固定 3080 端口；README 配置段
+  `userImages` 注释补上 `offload`；
+  README.en 补齐中文版已有的 `userImages` 配置表（中英对齐）并同步上述措辞；兼容性一节补
+  DSH `0.2.2-rc.5` 包树复核结论（全部宿主 API 在位、签名一致）；移除对已弃用
+  `dsh-plugin-choice-refresh` 的提及。
+- 测试：selfcheck 新增「三个工具对 null / 非对象 args 兜底报错」「ask_user_choice 拒绝空
+  questions」用例（34 → 37 项）。
+
 ## [0.7.3] - 2026-11-11
 
 > 原计划的 0.7.2（userImages auto/native/always）与 0.7.3（offload）两批改动同属 PR #3
