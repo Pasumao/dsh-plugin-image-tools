@@ -8,6 +8,12 @@
 - 整理：zh / en 语言环境共用同一套英文文案，去掉两份重复且措辞不一致的字典；
   selfcheck / smoke 同步新占位符与默认 alt 断言；`package.json` 英文描述校对；
   更新 `设计说明.md` 占位符示例与 README 的界面语言/截图说明。
+- 修复：适配 DSH `0.3.0-rc.3` 主题 token——选择卡主按钮（Submit / Next）改用
+  `--dsw-alias-button-primary-fill` / `--dsw-alias-button-primary-hover` 与
+  `--dsw-alias-label-primary-foreground`（此前套用中性的
+  `--dsw-alias-interactive-bg-active`，在 0.3.0 里是半透明灰，按钮看起来永远是灰的）；
+  选中勾选、多选 checkbox 与卡片选中描边改用 `--dsw-alias-label-primary` 系列；
+  卡片阴影改用 `--dsw-elevation-panel`（旧 `--dsw-shadow-lv2` 在 0.3.0 已不存在）。
 
 ## [0.7.4] - 2026-11-28
 
