@@ -275,6 +275,11 @@ See `设计说明.md` for details.
   `agent/pre-step` / session `ownEvents` + `append` + `deriveEventMessage` + the `image/offload`
   event; client-side `slots` / `locale` / the `conversation.composer` slot) is present with
   unchanged signatures.
+- Since 0.7.5, adapted to DSH `0.3.0-rc.3` (2026-12-17): UI copy and the user-image placeholder
+  are now English (`📷 Image sent by the user (name) dshimg:<attachmentId>`); the choice-card
+  primary button / selected states use the `--dsw-alias-button-primary-*` and
+  `--dsw-alias-label-primary*` theme tokens, the card shadow uses `--dsw-elevation-panel`,
+  and the injected `<style>` content is refreshed on hot reload.
 - Plain-text questions are unaffected (handed to the native UI).
 - Depends on the client services `slots` / `locale`.
 

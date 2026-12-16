@@ -245,6 +245,10 @@ npm install
   `imageHostPath` / `ctx.llm.resolveModelInfo` / `agent/pre-step` / session `ownEvents` + `append` +
   `deriveEventMessage` + `image/offload` 事件；客户端 `slots` / `locale` / `conversation.composer`
   slot）全部在位且签名一致。
+- 0.7.5 起适配 DSH `0.3.0-rc.3`（2026-12-17）：界面文案与用户图片占位符改为英文
+  （`📷 Image sent by the user (name) dshimg:<attachmentId>`）；选择卡主按钮 / 选中态改用
+  `--dsw-alias-button-primary-*` 与 `--dsw-alias-label-primary*` 主题 token，卡片阴影改用
+  `--dsw-elevation-panel`；热重载时同步刷新注入的 `<style>` 内容。
 - 纯文字问题不受本插件影响（放行给原生 UI）。
 - 依赖客户端服务：`slots` / `locale`。
 
