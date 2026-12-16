@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.5] - 2026-12-17
+
+- 界面文案改为英文（PR #5，感谢 @Grabli666）：选择卡、图片缩放/查看器与错误文案统一英文；
+  用户图片占位符改为 `📷 Image sent by the user (name) dshimg:<attachmentId>`；补全图片回显的
+  alt/title 与 Lightbox 关闭按钮文案，`show_images` 无 caption 时的 alt 回退改为 `Image`。
+- 整理：zh / en 语言环境共用同一套英文文案，去掉两份重复且措辞不一致的字典；
+  selfcheck / smoke 同步新占位符与默认 alt 断言；`package.json` 英文描述校对；
+  更新 `设计说明.md` 占位符示例与 README 的界面语言/截图说明。
+
 ## [0.7.4] - 2026-11-28
 
 - 清理：删除 `peerDependencies` 里的 `@deepseek-ai/cordis`。本插件源码不 import 任何

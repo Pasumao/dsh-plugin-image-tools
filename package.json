@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-image-tools",
-  "description": "DSH image plugin — three tools covering three scenarios: ask_user_choice image / mixed image-text choice cards (rendered in the Web GUI, zoomable) + show_images inline images in replies (mixed text and images) + save_received_images to save images received by a blind model as workspace files. Sources support local paths / http(s) URLs / base64 data URIs. Zero-token local rendering; implemented purely as a plugin without changing core packages. The chat image viewer is handed back to the native lightbox.",
+  "description": "DSH image plugin with three tools for three scenarios: ask_user_choice for image / mixed image-text choice cards (rendered in the Web GUI, zoomable), show_images for inline images in replies (mixed text and images), and save_received_images to save user-sent images for blind models as workspace files. Supports local paths / http(s) URLs / base64 data URIs. Zero-token local rendering, implemented purely as a plugin with no core changes. Chat image zoom is handled by the native lightbox.",
   "version": "0.7.4",
   "type": "module",
   "main": "lib/index.js",

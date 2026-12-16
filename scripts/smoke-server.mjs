@@ -193,7 +193,7 @@ const url1 = showResult.markdown[1].match(/\]\((http[^)]+)\)/)?.[1]
 assert.ok(url0 && url0.startsWith('http://127.0.0.1:3080'), `URL 应为绝对 origin：${url0}`)
 assert.ok(url0.includes(`${ROUTE_PREFIX}/show/`), `URL 应含 show 路由：${url0}`)
 assert.ok(showResult.markdown[0].includes('![深海鲸鱼封面]'), '第一张应带 caption alt')
-assert.ok(showResult.markdown[1].includes('![图片]'), '无 caption 时 alt 用默认文案')
+assert.ok(showResult.markdown[1].includes('![Image]'), '无 caption 时 alt 用默认文案')
 const showId = url0.match(/\/show\/([^/]+)\//)?.[1]
 assert.ok(showId, '无法从 URL 提取 showId')
 

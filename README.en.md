@@ -43,10 +43,11 @@ clicking the card (or the magnifier).
 The model calls `show_images` in its reply and pastes the returned markdown snippets into
 the body, so the images appear alongside the text.
 
-> Both screenshots are real Web GUI captures (maid-atelier skin).
+> Both screenshots are real Web GUI captures (maid-atelier skin); their Chinese button labels come from the earlier UI copy — since 0.7.5 the UI is English-only.
 
 ## Features
 
+- The UI copy is English-only; the zh and en locales share the same English dictionary.
 - **`ask_user_choice`** (image / mixed image+text options):
   - Each option can carry one image (`path` / `url` / `data`); pure-image, pure-text, and
     image+text options can be mixed within the same question;
