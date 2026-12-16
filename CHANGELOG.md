@@ -14,6 +14,8 @@
   `--dsw-alias-interactive-bg-active`，在 0.3.0 里是半透明灰，按钮看起来永远是灰的）；
   选中勾选、多选 checkbox 与卡片选中描边改用 `--dsw-alias-label-primary` 系列；
   卡片阴影改用 `--dsw-elevation-panel`（旧 `--dsw-shadow-lv2` 在 0.3.0 已不存在）。
+- 修复：样式注入改为热重载时复用已有 `<style>` 节点并刷新内容（此前只在节点不存在时
+  写入 CSS，HMR 换掉 JS 模块后旧 CSS 仍残留，按钮配色修复不生效）。
 
 ## [0.7.4] - 2026-11-28
 
