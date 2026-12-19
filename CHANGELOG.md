@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.7.6] - 2026-12-19
+
+- 修复：`show_images` 回复内嵌图片在 **DSH Desktop 原生窗口无法显示**
+  （GitHub issue #6）。根因有两层：① 旧版 markdown 拼绝对回环 URL
+  （`http://127.0.0.1:<port>/...`），Desktop 渲染页面对它的请求按跨站处理且
+  不携带凭据，被宿主信任栅栏/认证层拒绝（403/401；桌面壳只对
+  `dsh-app://app/...` 转发附加凭据）；② 改回站点相对路径也不行——核心 markdown
+  渲染器会把 `/` 开头的目标当作**工作区文件路径**改写为 `/api/file?path=...`
+  按磁盘文件读取（404），且对加载失败的图片一次性替换为「图片无法预览」文本，
+  客户端事后无法补救。
+- 修复方案：`show_images` 把图片字节落盘到系统临时缓存
+  （`<os.tmpdir()>/dsh-plugin-image-tools/show/<showId>/<index>.<ext>`），返回
+  引用**绝对文件路径**的 markdown 片段。核心渲染器把绝对文件路径改写为宿主
+  `/api/file` 文件通道（Desktop 下即 `dsh-app://app/api/file`，桌面壳带凭据转发；
+  Web GUI 同源直达），两端都能出图，并自动获得核心原生样式、点击放大与大图
+  预览；`/api/file` 的版本化 URL 带 1 年 immutable 缓存，「见过就不消失」的
+  兜底更强。缓存目录随 30 分钟 TTL 清理同步删除。
+- 清理：删除不再使用的 `originOf()` 导出；`showImagesTool` 不再需要 `ctx` 参数；
+  新增纯函数 `imageMarkdownTarget`（路径 → markdown 引用目标，正斜杠化 +
+  空格/圆括号/#/? 百分号编码）。内存注册表与 `/show/` 路由保留（旧格式历史
+  消息仍可出图，客户端增强逻辑不变）。selfcheck / smoke-server 断言与
+  README（中英）、`设计说明.md` 同步更新。
+
 ## [0.7.5] - 2026-12-17
 
 - 界面文案改为英文（PR #5，感谢 @Grabli666）：选择卡、图片缩放/查看器与错误文案统一英文；

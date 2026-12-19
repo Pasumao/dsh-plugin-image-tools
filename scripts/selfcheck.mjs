@@ -9,8 +9,8 @@ import {
   buildPickMarker,
   parsePickMarker,
   loadOptionImage,
-  originOf,
   safeAlt,
+  imageMarkdownTarget,
   mediaTypeToExt,
   imagePlaceholderText,
   extractImageTokenIds,
@@ -147,16 +147,13 @@ async function main() {
     assert.equal(parsePickMarker('<!--dsh-pick:v1:broken-->'), null)
   })
 
-  // --- originOf（show_images 的绝对 URL 推导） ---
-  await ok('origin uses host/port', () => {
-    assert.equal(originOf({ webServer: { host: '127.0.0.1', port: 3080 } }), 'http://127.0.0.1:3080')
-  })
-  await ok('origin falls back for 0.0.0.0', () => {
-    assert.equal(originOf({ webServer: { host: '0.0.0.0', port: 5173 } }), 'http://127.0.0.1:5173')
-  })
-  await ok('origin tolerates missing ctx', () => {
-    assert.equal(originOf(undefined), 'http://127.0.0.1')
-    assert.equal(originOf({}), 'http://127.0.0.1')
+  // --- imageMarkdownTarget（落盘路径 → markdown 图片引用目标） ---
+  await ok('imageMarkdownTarget normalizes separators and encodes', () => {
+    assert.equal(
+      imageMarkdownTarget('C:\\Users\\a b\\x(1)#q?.png'),
+      'C:/Users/a%20b/x%281%29%23q%3F.png',
+    )
+    assert.equal(imageMarkdownTarget('D:/纯聊天/图.png'), 'D:/纯聊天/图.png')
   })
 
   // --- safeAlt（caption → markdown alt 安全文本） ---
@@ -256,7 +253,7 @@ async function main() {
     await assert.rejects(() => tool.execute({}, {}), /questions 不能为空/)
   })
   await ok('show tool rejects null args', async () => {
-    await assert.rejects(() => showImagesTool({}).execute(null, {}), /images 缺失/)
+    await assert.rejects(() => showImagesTool().execute(null, {}), /images 缺失/)
   })
   await ok('save tool rejects null args', async () => {
     await assert.rejects(() => saveReceivedImagesTool({}).execute(null, {}), /images 缺失/)
